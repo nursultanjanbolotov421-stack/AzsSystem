@@ -1,0 +1,117 @@
+﻿@model List<AzsSystem.Models.Equipment>
+@using AzsSystem.Models
+@{
+    ViewData["Title"] = "Оборудование";
+    var search = ViewData["Search"]?.ToString();
+    var sort = ViewData["Sort"]?.ToString();
+    var state = ViewData["State"] as EquipmentState?;
+    var hasFilters = !string.IsNullOrEmpty(search) || state.HasValue || !string.IsNullOrEmpty(sort);
+
+    string StateName(EquipmentState s) => s switch
+    {
+        EquipmentState.Working => "Исправно",
+        EquipmentState.NeedsService => "Требует обслуживания",
+        EquipmentState.Broken => "Неисправно",
+        EquipmentState.WrittenOff => "Списано",
+        _ => "—"
+    };
+    string StateClass(EquipmentState s) => s switch
+    {
+        EquipmentState.Working => "text-bg-success",
+        EquipmentState.NeedsService => "text-bg-warning",
+        EquipmentState.Broken => "text-bg-danger",
+        _ => "text-bg-secondary"
+    };
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card stat-card">
+    <div class="card-body">
+
+        <form method="get" class="row g-2 mb-3">
+            <div class="col-lg-3">
+                <input name="search" value="@search" class="form-control" placeholder="Название, тип, инв. номер" />
+            </div>
+            <div class="col-lg-3">
+                <select name="state" class="form-select">
+                    <option value="">Все состояния</option>
+                    <option value="1" selected="@(state == EquipmentState.Working)">Исправно</option>
+                    <option value="2" selected="@(state == EquipmentState.NeedsService)">Требует обслуживания</option>
+                    <option value="3" selected="@(state == EquipmentState.Broken)">Неисправно</option>
+                    <option value="4" selected="@(state == EquipmentState.WrittenOff)">Списано</option>
+                </select>
+            </div>
+            <div class="col-lg-3">
+                <select name="sort" class="form-select">
+                    <option value="" selected="@(string.IsNullOrEmpty(sort))">Название (А-Я)</option>
+                    <option value="name_desc" selected="@(sort == "name_desc")">Название (Я-А)</option>
+                    <option value="type" selected="@(sort == "type")">По типу</option>
+                    <option value="install_desc" selected="@(sort == "install_desc")">Установлено: сначала новые</option>
+                    <option value="install" selected="@(sort == "install")">Установлено: сначала старые</option>
+                    <option value="service" selected="@(sort == "service")">По дате обслуживания</option>
+                </select>
+            </div>
+            <div class="col-lg-3 d-flex gap-2">
+                <button class="btn btn-outline-primary flex-fill" type="submit"><i class="bi bi-funnel"></i> Найти</button>
+                @if (hasFilters)
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary" title="Сбросить"><i class="bi bi-x-lg"></i></a>
+                }
+            </div>
+        </form>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="text-secondary">Найдено единиц оборудования: <strong>@Model.Count</strong></span>
+            <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Добавить оборудование</a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Тип</th>
+                        <th>Инв. номер</th>
+                        <th>Состояние</th>
+                        <th>Установлено</th>
+                        <th>Последнее обслуживание</th>
+                        <th class="text-end">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@e.Name</td>
+                            <td>@e.EquipmentType</td>
+                            <td>@e.InventoryNumber</td>
+                            <td><span class="badge @StateClass(e.State)">@StateName(e.State)</span></td>
+                            <td>@e.InstallDate.ToString("dd.MM.yyyy")</td>
+                            <td>@(e.LastServiceDate?.ToString("dd.MM.yyyy") ?? "—")</td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@e.Id" class="btn btn-sm btn-outline-secondary" title="Подробнее"><i class="bi bi-eye"></i></a>
+                                <a asp-action="Edit" asp-route-id="@e.Id" class="btn btn-sm btn-outline-primary" title="Изменить"><i class="bi bi-pencil"></i></a>
+                                <a asp-action="Delete" asp-route-id="@e.Id" class="btn btn-sm btn-outline-danger" title="Удалить"><i class="bi bi-trash"></i></a>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-secondary py-4">
+                                @(hasFilters ? "По вашему запросу ничего не найдено" : "Оборудования пока нет")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

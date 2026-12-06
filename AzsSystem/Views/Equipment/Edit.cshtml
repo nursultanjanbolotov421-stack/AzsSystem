@@ -1,0 +1,66 @@
+﻿@model AzsSystem.Models.Equipment
+@using AzsSystem.Models
+@{
+    ViewData["Title"] = "Редактирование оборудования";
+}
+
+<div class="card stat-card" style="max-width: 760px;">
+    <div class="card-body">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Name" class="form-label"></label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="EquipmentType" class="form-label"></label>
+                    <input asp-for="EquipmentType" class="form-control" />
+                    <span asp-validation-for="EquipmentType" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="InventoryNumber" class="form-label"></label>
+                    <input asp-for="InventoryNumber" class="form-control" />
+                    <span asp-validation-for="InventoryNumber" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="State" class="form-label"></label>
+                    <select asp-for="State" asp-items="Html.GetEnumSelectList<EquipmentState>()" class="form-select"></select>
+                    <span asp-validation-for="State" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="InstallDate" class="form-label"></label>
+                    <input asp-for="InstallDate" class="form-control" />
+                    <span asp-validation-for="InstallDate" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="LastServiceDate" class="form-label"></label>
+                    <input asp-for="LastServiceDate" class="form-control" />
+                    <span asp-validation-for="LastServiceDate" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ServiceInfo" class="form-label"></label>
+                <textarea asp-for="ServiceInfo" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="ServiceInfo" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Сохранить</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Отмена</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

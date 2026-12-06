@@ -1,0 +1,31 @@
+﻿@model AzsSystem.Models.ClientCategory
+@{
+    ViewData["Title"] = "Удаление категории";
+}
+
+<div class="card stat-card" style="max-width: 640px;">
+    <div class="card-body">
+        <h5 class="text-danger"><i class="bi bi-exclamation-triangle"></i> Удалить эту категорию?</h5>
+        <dl class="row mt-3">
+            <dt class="col-sm-4">Название</dt>
+            <dd class="col-sm-8">@Model.Name</dd>
+            <dt class="col-sm-4">Описание</dt>
+            <dd class="col-sm-8">@Model.Description</dd>
+            <dt class="col-sm-4">Клиентов</dt>
+            <dd class="col-sm-8">@Model.Clients.Count</dd>
+        </dl>
+
+        @if (Model.Clients.Any())
+        {
+            <div class="alert alert-warning">В этой категории есть клиенты, удалить её нельзя.</div>
+        }
+
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger" disabled="@Model.Clients.Any()">
+                <i class="bi bi-trash"></i> Удалить
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Отмена</a>
+        </form>
+    </div>
+</div>

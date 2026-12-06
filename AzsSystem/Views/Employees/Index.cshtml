@@ -1,0 +1,110 @@
+﻿@model List<AzsSystem.Models.Employee>
+@using AzsSystem.Models
+@{
+    ViewData["Title"] = "Сотрудники";
+    var search = ViewData["Search"]?.ToString();
+    var sort = ViewData["Sort"]?.ToString();
+    var status = ViewData["Status"] as EmployeeStatus?;
+    var hasFilters = !string.IsNullOrEmpty(search) || status.HasValue || !string.IsNullOrEmpty(sort);
+
+    string StatusName(EmployeeStatus s) => s switch
+    {
+        EmployeeStatus.Working => "Работает",
+        EmployeeStatus.OnVacation => "В отпуске",
+        EmployeeStatus.Dismissed => "Уволен",
+        _ => "—"
+    };
+    string StatusClass(EmployeeStatus s) => s switch
+    {
+        EmployeeStatus.Working => "text-bg-success",
+        EmployeeStatus.OnVacation => "text-bg-warning",
+        _ => "text-bg-secondary"
+    };
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card stat-card">
+    <div class="card-body">
+
+        <form method="get" class="row g-2 mb-3">
+            <div class="col-lg-3">
+                <input name="search" value="@search" class="form-control" placeholder="ФИО, должность, телефон" />
+            </div>
+            <div class="col-lg-3">
+                <select name="status" class="form-select">
+                    <option value="">Все статусы</option>
+                    <option value="1" selected="@(status == EmployeeStatus.Working)">Работает</option>
+                    <option value="2" selected="@(status == EmployeeStatus.OnVacation)">В отпуске</option>
+                    <option value="3" selected="@(status == EmployeeStatus.Dismissed)">Уволен</option>
+                </select>
+            </div>
+            <div class="col-lg-3">
+                <select name="sort" class="form-select">
+                    <option value="" selected="@(string.IsNullOrEmpty(sort))">ФИО (А-Я)</option>
+                    <option value="name_desc" selected="@(sort == "name_desc")">ФИО (Я-А)</option>
+                    <option value="position" selected="@(sort == "position")">По должности</option>
+                    <option value="date_desc" selected="@(sort == "date_desc")">Сначала новые</option>
+                    <option value="date" selected="@(sort == "date")">Сначала старые</option>
+                </select>
+            </div>
+            <div class="col-lg-3 d-flex gap-2">
+                <button class="btn btn-outline-primary flex-fill" type="submit"><i class="bi bi-funnel"></i> Найти</button>
+                @if (hasFilters)
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary" title="Сбросить"><i class="bi bi-x-lg"></i></a>
+                }
+            </div>
+        </form>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="text-secondary">Найдено сотрудников: <strong>@Model.Count</strong></span>
+            <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Добавить сотрудника</a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>ФИО</th>
+                        <th>Должность</th>
+                        <th>Телефон</th>
+                        <th>Дата приёма</th>
+                        <th>Статус</th>
+                        <th class="text-end">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@e.FullName</td>
+                            <td>@e.Position</td>
+                            <td>@e.Phone</td>
+                            <td>@e.HireDate.ToString("dd.MM.yyyy")</td>
+                            <td><span class="badge @StatusClass(e.Status)">@StatusName(e.Status)</span></td>
+                            <td class="text-end">
+                                <a asp-action="Edit" asp-route-id="@e.Id" class="btn btn-sm btn-outline-primary" title="Изменить"><i class="bi bi-pencil"></i></a>
+                                <a asp-action="Delete" asp-route-id="@e.Id" class="btn btn-sm btn-outline-danger" title="Удалить"><i class="bi bi-trash"></i></a>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-secondary py-4">
+                                @(hasFilters ? "По вашему запросу ничего не найдено" : "Сотрудников пока нет")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

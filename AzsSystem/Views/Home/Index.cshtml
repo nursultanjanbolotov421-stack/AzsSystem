@@ -1,0 +1,230 @@
+﻿@model AzsSystem.ViewModels.DashboardViewModel
+@using AzsSystem.Models
+@{
+    ViewData["Title"] = "Панель управления";
+}
+
+@if (Model.LowStock.Any())
+{
+    <div class="alert alert-danger">
+        <h6 class="alert-heading"><i class="bi bi-exclamation-triangle-fill"></i> Низкий запас топлива</h6>
+        <ul class="mb-0">
+            @foreach (var p in Model.LowStock)
+            {
+                <li>
+                    <strong>@p.Name</strong>: осталось @p.Quantity.ToString("N2") @p.Unit
+                    (минимум @p.MinQuantity.ToString("N2")).
+                    <a asp-controller="FuelTransactions" asp-action="Create"
+                       asp-route-fuelProductId="@p.Id" asp-route-type="1">Оформить поступление</a>
+                </li>
+            }
+        </ul>
+    </div>
+}
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+    <div class="col">
+        <a asp-controller="Clients" asp-action="Index" class="text-decoration-none text-reset">
+            <div class="card stat-card">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-people"></i></div>
+                    <div><div class="text-secondary small">Клиенты</div><div class="fs-3 fw-semibold">@Model.ClientsCount</div></div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <a asp-controller="ClientCategories" asp-action="Index" class="text-decoration-none text-reset">
+            <div class="card stat-card">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-tags"></i></div>
+                    <div><div class="text-secondary small">Категории клиентов</div><div class="fs-3 fw-semibold">@Model.CategoriesCount</div></div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <a asp-controller="FuelProducts" asp-action="Index" class="text-decoration-none text-reset">
+            <div class="card stat-card">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-droplet-half"></i></div>
+                    <div><div class="text-secondary small">Виды ГСМ</div><div class="fs-3 fw-semibold">@Model.FuelProductsCount</div></div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <a asp-controller="FuelProducts" asp-action="Index" class="text-decoration-none text-reset">
+            <div class="card stat-card">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-danger-subtle text-danger"><i class="bi bi-fuel-pump"></i></div>
+                    <div><div class="text-secondary small">Запасы топлива, л</div><div class="fs-3 fw-semibold">@Model.TotalFuel.ToString("N0")</div></div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <a asp-controller="Employees" asp-action="Index" class="text-decoration-none text-reset">
+            <div class="card stat-card">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-info-subtle text-info"><i class="bi bi-person-badge"></i></div>
+                    <div>
+                        <div class="text-secondary small">Сотрудники</div>
+                        <div class="fs-3 fw-semibold">@Model.EmployeesCount</div>
+                        <div class="text-secondary small">работают: @Model.WorkingEmployeesCount</div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <a asp-controller="Equipment" asp-action="Index" class="text-decoration-none text-reset">
+            <div class="card stat-card">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="stat-icon bg-secondary-subtle text-secondary"><i class="bi bi-tools"></i></div>
+                    <div>
+                        <div class="text-secondary small">Оборудование</div>
+                        <div class="fs-3 fw-semibold">@Model.EquipmentCount</div>
+                        <div class="text-secondary small">требует внимания: @Model.EquipmentProblemCount</div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mt-1">
+    <div class="col-lg-6">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <h6 class="card-title">Остатки топлива</h6>
+                @if (Model.FuelNames.Any())
+                {
+                    <div style="height: 280px;"><canvas id="stockChart"></canvas></div>
+                }
+                else
+                {
+                    <p class="text-secondary mb-0">Видов ГСМ пока нет.</p>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <h6 class="card-title">Поступление и расход за 7 дней</h6>
+                <div style="height: 280px;"><canvas id="weekChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card stat-card mt-3">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="card-title mb-0">Последние операции</h6>
+            <a asp-controller="FuelTransactions" asp-action="Index" class="btn btn-sm btn-outline-primary">Вся история</a>
+        </div>
+
+        @if (Model.RecentTransactions.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Дата и время</th>
+                            <th>Операция</th>
+                            <th>ГСМ</th>
+                            <th>Количество</th>
+                            <th>Сумма</th>
+                            <th>Клиент</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var t in Model.RecentTransactions)
+                        {
+                            <tr>
+                                <td>@t.Date.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>
+                                    @if (t.Type == TransactionType.Income)
+                                    {
+                                        <span class="badge text-bg-success">Поступление</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge text-bg-warning">Расход</span>
+                                    }
+                                </td>
+                                <td class="fw-semibold">@t.FuelProduct?.Name</td>
+                                <td>@t.Quantity.ToString("N2") @t.FuelProduct?.Unit</td>
+                                <td>@t.TotalAmount.ToString("N2")</td>
+                                <td>@(t.Client?.FullName ?? "—")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="text-secondary mb-0">Операций пока нет. Оформите первую в разделе «История операций».</p>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+        if (window.Chart) {
+            Chart.defaults.color = getComputedStyle(document.body).color;
+            Chart.defaults.borderColor = "rgba(128,128,128,0.25)";
+            Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+
+            var stockCanvas = document.getElementById("stockChart");
+            if (stockCanvas) {
+                new Chart(stockCanvas, {
+                    type: "bar",
+                    data: {
+                        labels: @Json.Serialize(Model.FuelNames),
+                        datasets: [{
+                            label: "Остаток",
+                            data: @Json.Serialize(Model.FuelQuantities),
+                            backgroundColor: "rgba(13, 110, 253, 0.7)",
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+            }
+
+            new Chart(document.getElementById("weekChart"), {
+                type: "bar",
+                data: {
+                    labels: @Json.Serialize(Model.DayLabels),
+                    datasets: [
+                        {
+                            label: "Поступление",
+                            data: @Json.Serialize(Model.IncomeByDay),
+                            backgroundColor: "rgba(25, 135, 84, 0.75)",
+                            borderRadius: 6
+                        },
+                        {
+                            label: "Расход",
+                            data: @Json.Serialize(Model.ExpenseByDay),
+                            backgroundColor: "rgba(255, 193, 7, 0.85)",
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+    </script>
+}

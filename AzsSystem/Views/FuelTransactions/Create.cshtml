@@ -1,0 +1,96 @@
+﻿@model AzsSystem.Models.FuelTransaction
+@using AzsSystem.Models
+@{
+    ViewData["Title"] = "Новая операция";
+    var fuels = (List<FuelProduct>)ViewBag.Fuels;
+}
+
+<div class="card stat-card" style="max-width: 720px;">
+    <div class="card-body">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Type" class="form-label"></label>
+                    <select asp-for="Type" asp-items="Html.GetEnumSelectList<TransactionType>()" class="form-select"></select>
+                    <span asp-validation-for="Type" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="FuelProductId" class="form-label"></label>
+                    <select asp-for="FuelProductId" id="fuelSelect" class="form-select">
+                        <option value="">-- Выберите ГСМ --</option>
+                        @foreach (var f in fuels)
+                        {
+                            <option value="@f.Id"
+                                    data-price="@f.PricePerUnit.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                                    data-stock="@f.Quantity.ToString("N2") @f.Unit">@f.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="FuelProductId" class="text-danger"></span>
+                    <div class="form-text" id="stockInfo"></div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Quantity" class="form-label"></label>
+                    <input asp-for="Quantity" class="form-control" />
+                    <span asp-validation-for="Quantity" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="PricePerUnit" class="form-label"></label>
+                    <input asp-for="PricePerUnit" id="priceInput" class="form-control" />
+                    <span asp-validation-for="PricePerUnit" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="form-text mb-3">Дробные числа вводите через запятую, например 40,5.</div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="ClientId" class="form-label"></label>
+                    <select asp-for="ClientId" asp-items="(SelectList)ViewBag.Clients" class="form-select">
+                        <option value="">-- Без клиента --</option>
+                    </select>
+                    <span asp-validation-for="ClientId" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Date" class="form-label"></label>
+                    <input asp-for="Date" class="form-control" />
+                    <span asp-validation-for="Date" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Comment" class="form-label"></label>
+                <textarea asp-for="Comment" class="form-control" rows="2"></textarea>
+                <span asp-validation-for="Comment" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Сохранить</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Отмена</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var fuelSelect = document.getElementById("fuelSelect");
+        var priceInput = document.getElementById("priceInput");
+        var stockInfo = document.getElementById("stockInfo");
+
+        // Показываем остаток и подставляем цену выбранного ГСМ
+        function updateFuel(forcePrice) {
+            var opt = fuelSelect.options[fuelSelect.selectedIndex];
+            if (!opt || !opt.value) { stockInfo.textContent = ""; return; }
+            stockInfo.textContent = "Текущий остаток: " + opt.getAttribute("data-stock");
+            var current = priceInput.value.trim();
+            if (forcePrice || current === "" || current === "0" || current === "0,00") {
+                priceInput.value = opt.getAttribute("data-price").replace(".", ",");
+            }
+        }
+
+        fuelSelect.addEventListener("change", function () { updateFuel(true); });
+        updateFuel(false);
+    </script>
+}

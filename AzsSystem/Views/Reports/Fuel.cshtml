@@ -1,0 +1,61 @@
+﻿@model List<AzsSystem.Models.FuelProduct>
+@{
+    ViewData["Title"] = "Отчёт: остатки ГСМ";
+    var totalValue = Model.Sum(p => p.Quantity * p.PricePerUnit);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Все отчёты</a>
+    <div class="d-flex gap-2">
+        <a asp-action="Fuel" asp-route-csv="true" class="btn btn-outline-success"><i class="bi bi-filetype-csv"></i> Экспорт в CSV</a>
+        <button type="button" class="btn btn-outline-primary" onclick="window.print()"><i class="bi bi-printer"></i> Печать</button>
+    </div>
+</div>
+
+<div class="card stat-card">
+    <div class="card-body">
+        <h5>Остатки ГСМ</h5>
+        <p class="text-secondary">Сформирован: @DateTime.Now.ToString("dd.MM.yyyy HH:mm")</p>
+
+        <div class="table-responsive">
+            <table class="table table-sm align-middle">
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Ед. изм.</th>
+                        <th class="text-end">Цена</th>
+                        <th class="text-end">Остаток</th>
+                        <th class="text-end">Мин. остаток</th>
+                        <th class="text-end">Стоимость остатка</th>
+                        <th>Состояние</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@p.Name</td>
+                            <td>@p.Unit</td>
+                            <td class="text-end">@p.PricePerUnit.ToString("N2")</td>
+                            <td class="text-end">@p.Quantity.ToString("N2")</td>
+                            <td class="text-end">@p.MinQuantity.ToString("N2")</td>
+                            <td class="text-end">@((p.Quantity * p.PricePerUnit).ToString("N2"))</td>
+                            <td>@(p.Quantity <= p.MinQuantity ? "Низкий остаток" : "В норме")</td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr><td colspan="7" class="text-center text-secondary py-3">Данных нет</td></tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="fw-bold">
+                        <td colspan="5" class="text-end">Итого стоимость запасов:</td>
+                        <td class="text-end">@totalValue.ToString("N2")</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>

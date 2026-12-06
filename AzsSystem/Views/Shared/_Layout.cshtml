@@ -1,0 +1,133 @@
+﻿@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string name) => ctrl == name ? "active" : "";
+    var isAdmin = User.IsInRole("Administrator");
+    var userName = User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "";
+    var roleName = isAdmin ? "Администратор" : "Оператор";
+}
+<!DOCTYPE html>
+<html lang="ru" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - АЗС Система</title>
+    <script>
+            // Запоминаем выбранную тему (светлая/тёмная)
+            var theme = localStorage.getItem("theme") || "light";
+            document.documentElement.setAttribute("data-bs-theme", theme);
+    </script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" asp-controller="Home" asp-action="Index">
+            <i class="bi bi-fuel-pump-fill"></i>
+            <span>АЗС Система</span>
+        </a>
+
+        <nav class="nav flex-column">
+            <div class="nav-title">Главное</div>
+            <a class="nav-link @Active("Home")" asp-controller="Home" asp-action="Index">
+                <i class="bi bi-speedometer2"></i> Панель управления
+            </a>
+
+            <div class="nav-title">Клиенты</div>
+            <a class="nav-link @Active("Clients")" asp-controller="Clients" asp-action="Index">
+                <i class="bi bi-people"></i> Клиенты
+            </a>
+            @if (isAdmin)
+            {
+                <a class="nav-link @Active("ClientCategories")" asp-controller="ClientCategories" asp-action="Index">
+                    <i class="bi bi-tags"></i> Категории клиентов
+                </a>
+            }
+
+            <div class="nav-title">Топливо</div>
+            @if (isAdmin)
+            {
+                <a class="nav-link @Active("FuelProducts")" asp-controller="FuelProducts" asp-action="Index">
+                    <i class="bi bi-droplet-half"></i> ГСМ
+                </a>
+            }
+            <a class="nav-link @Active("FuelTransactions")" asp-controller="FuelTransactions" asp-action="Index">
+                <i class="bi bi-arrow-left-right"></i> История операций
+            </a>
+
+            @if (isAdmin)
+            {
+                <div class="nav-title">Ресурсы</div>
+                <a class="nav-link @Active("Employees")" asp-controller="Employees" asp-action="Index">
+                    <i class="bi bi-person-badge"></i> Сотрудники
+                </a>
+                <a class="nav-link @Active("Equipment")" asp-controller="Equipment" asp-action="Index">
+                    <i class="bi bi-tools"></i> Оборудование
+                </a>
+            }
+
+            <div class="nav-title">Аналитика</div>
+            <a class="nav-link @Active("Reports")" asp-controller="Reports" asp-action="Index">
+                <i class="bi bi-file-earmark-bar-graph"></i> Отчёты
+            </a>
+
+            @if (isAdmin)
+            {
+                <div class="nav-title">Администрирование</div>
+                <a class="nav-link @Active("Users")" asp-controller="Users" asp-action="Index">
+                    <i class="bi bi-shield-lock"></i> Пользователи
+                </a>
+            }
+        </nav>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <button class="btn btn-outline-secondary d-lg-none" id="menuBtn" type="button">
+                <i class="bi bi-list"></i>
+            </button>
+            <h5 class="mb-0">@ViewData["Title"]</h5>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <button class="btn btn-outline-secondary" id="themeBtn" type="button" title="Сменить тему">
+                    <i class="bi bi-moon-stars"></i>
+                </button>
+                <span class="text-secondary d-none d-md-inline">
+                    <i class="bi bi-person-circle"></i> @userName
+                    <span class="badge text-bg-secondary">@roleName</span>
+                </span>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                    <button type="submit" class="btn btn-outline-danger" title="Выйти">
+                        <i class="bi bi-box-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        <main class="content">
+            @RenderBody()
+        </main>
+
+        <footer class="text-center text-secondary small py-3 border-top">
+            &copy; 2026 АЗС Система
+        </footer>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+            // Кнопка меню на телефоне
+            document.getElementById("menuBtn").addEventListener("click", function () {
+                document.getElementById("sidebar").classList.toggle("open");
+            });
+            // Кнопка смены темы
+            document.getElementById("themeBtn").addEventListener("click", function () {
+                var html = document.documentElement;
+                var next = html.getAttribute("data-bs-theme") === "dark" ? "light" : "dark";
+                html.setAttribute("data-bs-theme", next);
+                localStorage.setItem("theme", next);
+            });
+    </script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

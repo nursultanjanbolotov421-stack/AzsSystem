@@ -1,0 +1,142 @@
+:root {
+    --sidebar-w: 260px;
+}
+
+body {
+    background: var(--bs-tertiary-bg);
+}
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-w);
+    background: #111827;
+    color: #cbd5e1;
+    padding: 1rem;
+    overflow-y: auto;
+    z-index: 1040;
+    transition: transform .25s;
+}
+
+    .sidebar .brand {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        color: #fff;
+        font-weight: 700;
+        font-size: 1.15rem;
+        padding: .5rem .75rem 1rem;
+        text-decoration: none;
+    }
+
+        .sidebar .brand i {
+            font-size: 1.6rem;
+            color: #fbbf24;
+        }
+
+    .sidebar .nav-title {
+        font-size: .7rem;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        color: #64748b;
+        padding: 1rem .75rem .35rem;
+    }
+
+    .sidebar .nav-link {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        color: #cbd5e1;
+        padding: .6rem .75rem;
+        border-radius: .5rem;
+    }
+
+        .sidebar .nav-link:hover {
+            background: #1f2937;
+            color: #fff;
+        }
+
+        .sidebar .nav-link.active {
+            background: var(--bs-primary);
+            color: #fff;
+        }
+
+.main {
+    margin-left: var(--sidebar-w);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    background: var(--bs-body-bg);
+    border-bottom: 1px solid var(--bs-border-color);
+    padding: .75rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.content {
+    padding: 1.5rem;
+    flex: 1;
+}
+
+.stat-card {
+    border: 0;
+    border-radius: 1rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: .75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+@media (max-width: 991.98px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+        .sidebar.open {
+            transform: none;
+        }
+
+    .main {
+        margin-left: 0;
+    }
+}
+
+/* Печать отчётов: скрываем меню и кнопки */
+@media print {
+    .sidebar, .topbar, footer, .no-print {
+        display: none !important;
+    }
+
+    .main {
+        margin-left: 0 !important;
+    }
+
+    .content {
+        padding: 0 !important;
+    }
+
+    body {
+        background: #fff !important;
+    }
+
+    .stat-card {
+        box-shadow: none !important;
+        border: 0 !important;
+    }
+}

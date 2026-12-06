@@ -1,0 +1,79 @@
+﻿@model List<AzsSystem.Models.Equipment>
+@using AzsSystem.Models
+@using AzsSystem.ViewModels
+@{
+    ViewData["Title"] = "Отчёт: оборудование";
+    var state = ViewData["State"] as EquipmentState?;
+    int? stateVal = state.HasValue ? (int)state.Value : null;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Все отчёты</a>
+    <div class="d-flex gap-2">
+        <a asp-action="Equipment" asp-route-csv="true" asp-route-state="@stateVal"
+           class="btn btn-outline-success"><i class="bi bi-filetype-csv"></i> Экспорт в CSV</a>
+        <button type="button" class="btn btn-outline-primary" onclick="window.print()"><i class="bi bi-printer"></i> Печать</button>
+    </div>
+</div>
+
+<div class="card stat-card mb-3 no-print">
+    <div class="card-body">
+        <form method="get" class="row g-2">
+            <div class="col-lg-4">
+                <select name="state" class="form-select">
+                    <option value="">Все состояния</option>
+                    <option value="1" selected="@(state == EquipmentState.Working)">Исправно</option>
+                    <option value="2" selected="@(state == EquipmentState.NeedsService)">Требует обслуживания</option>
+                    <option value="3" selected="@(state == EquipmentState.Broken)">Неисправно</option>
+                    <option value="4" selected="@(state == EquipmentState.WrittenOff)">Списано</option>
+                </select>
+            </div>
+            <div class="col-lg-2">
+                <button class="btn btn-primary w-100" type="submit"><i class="bi bi-funnel"></i> Сформировать</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card stat-card">
+    <div class="card-body">
+        <h5>Оборудование</h5>
+        <p class="text-secondary">
+            Единиц оборудования в отчёте: @Model.Count. Сформирован: @DateTime.Now.ToString("dd.MM.yyyy HH:mm")
+        </p>
+
+        <div class="table-responsive">
+            <table class="table table-sm align-middle">
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Тип</th>
+                        <th>Инв. номер</th>
+                        <th>Состояние</th>
+                        <th>Установлено</th>
+                        <th>Последнее обслуживание</th>
+                        <th class="text-end">Дней с обслуживания</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@e.Name</td>
+                            <td>@e.EquipmentType</td>
+                            <td>@e.InventoryNumber</td>
+                            <td>@ReportLabels.State(e.State)</td>
+                            <td>@e.InstallDate.ToString("dd.MM.yyyy")</td>
+                            <td>@(e.LastServiceDate?.ToString("dd.MM.yyyy") ?? "—")</td>
+                            <td class="text-end">@(e.LastServiceDate.HasValue ? (DateTime.Today - e.LastServiceDate.Value.Date).Days.ToString() : "—")</td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr><td colspan="7" class="text-center text-secondary py-3">Данных нет</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

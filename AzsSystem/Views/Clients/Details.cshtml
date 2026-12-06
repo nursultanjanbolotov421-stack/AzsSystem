@@ -1,0 +1,29 @@
+﻿@model AzsSystem.Models.Client
+@{
+    ViewData["Title"] = "Карточка клиента";
+}
+
+<div class="card stat-card" style="max-width: 720px;">
+    <div class="card-body">
+        <h5 class="mb-3"><i class="bi bi-person-circle"></i> @Model.FullName</h5>
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Телефон</dt>
+            <dd class="col-sm-8">@Model.Phone</dd>
+            <dt class="col-sm-4">Email</dt>
+            <dd class="col-sm-8">@(string.IsNullOrEmpty(Model.Email) ? "—" : Model.Email)</dd>
+            <dt class="col-sm-4">Номер автомобиля</dt>
+            <dd class="col-sm-8">@(string.IsNullOrEmpty(Model.CarNumber) ? "—" : Model.CarNumber)</dd>
+            <dt class="col-sm-4">Категория</dt>
+            <dd class="col-sm-8"><span class="badge text-bg-primary">@Model.Category?.Name</span></dd>
+            <dt class="col-sm-4">Дата регистрации</dt>
+            <dd class="col-sm-8">@Model.RegistrationDate.ToString("dd.MM.yyyy")</dd>
+            <dt class="col-sm-4">Операций с ГСМ</dt>
+            <dd class="col-sm-8">@Model.Transactions.Count</dd>
+        </dl>
+
+        <div class="mt-4">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary"><i class="bi bi-pencil"></i> Изменить</a>
+            <a asp-action="Index" class="btn btn-outline-secondary">К списку</a>
+        </div>
+    </div>
+</div>

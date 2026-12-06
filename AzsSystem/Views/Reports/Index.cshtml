@@ -1,0 +1,46 @@
+﻿@{
+    ViewData["Title"] = "Отчёты";
+}
+
+<div class="row row-cols-1 row-cols-md-2 g-3">
+    <div class="col">
+        <div class="card stat-card h-100"><div class="card-body d-flex flex-column">
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-droplet-half"></i></div>
+                <h5 class="mb-0">Остатки ГСМ</h5>
+            </div>
+            <p class="text-secondary">Текущие остатки, цены и стоимость запасов по каждому виду топлива.</p>
+            <a asp-action="Fuel" class="btn btn-primary mt-auto align-self-start">Открыть отчёт</a>
+        </div></div>
+    </div>
+    <div class="col">
+        <div class="card stat-card h-100"><div class="card-body d-flex flex-column">
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-arrow-left-right"></i></div>
+                <h5 class="mb-0">Операции за период</h5>
+            </div>
+            <p class="text-secondary">Поступления и расход ГСМ за выбранные даты, итоги по каждому виду топлива.</p>
+            <a asp-action="Operations" class="btn btn-primary mt-auto align-self-start">Открыть отчёт</a>
+        </div></div>
+    </div>
+    <div class="col">
+        <div class="card stat-card h-100"><div class="card-body d-flex flex-column">
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-people"></i></div>
+                <h5 class="mb-0">Клиенты</h5>
+            </div>
+            <p class="text-secondary">Список клиентов по категориям: количество операций, сумма покупок, последняя операция.</p>
+            <a asp-action="Clients" class="btn btn-primary mt-auto align-self-start">Открыть отчёт</a>
+        </div></div>
+    </div>
+    <div class="col">
+        <div class="card stat-card h-100"><div class="card-body d-flex flex-column">
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="stat-icon bg-secondary-subtle text-secondary"><i class="bi bi-tools"></i></div>
+                <h5 class="mb-0">Оборудование</h5>
+            </div>
+            <p class="text-secondary">Состояние оборудования, даты установки и последнего обслуживания.</p>
+            <a asp-action="Equipment" class="btn btn-primary mt-auto align-self-start">Открыть отчёт</a>
+        </div></div>
+    </div>
+</div>

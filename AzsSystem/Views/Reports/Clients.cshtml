@@ -1,0 +1,83 @@
+﻿@model AzsSystem.ViewModels.ClientsReportViewModel
+@{
+    ViewData["Title"] = "Отчёт: клиенты";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Все отчёты</a>
+    <div class="d-flex gap-2">
+        <a asp-action="Clients" asp-route-csv="true" asp-route-categoryId="@Model.CategoryId"
+           class="btn btn-outline-success"><i class="bi bi-filetype-csv"></i> Экспорт в CSV</a>
+        <button type="button" class="btn btn-outline-primary" onclick="window.print()"><i class="bi bi-printer"></i> Печать</button>
+    </div>
+</div>
+
+<div class="card stat-card mb-3 no-print">
+    <div class="card-body">
+        <form method="get" class="row g-2">
+            <div class="col-lg-4">
+                <select name="categoryId" class="form-select">
+                    <option value="">Все категории</option>
+                    @foreach (var c in Model.Categories)
+                    {
+                        <option value="@c.Id" selected="@(c.Id == Model.CategoryId)">@c.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-lg-2">
+                <button class="btn btn-primary w-100" type="submit"><i class="bi bi-funnel"></i> Сформировать</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card stat-card">
+    <div class="card-body">
+        <h5>Клиенты и их активность</h5>
+        <p class="text-secondary">
+            Клиентов в отчёте: @Model.Rows.Count. Сформирован: @DateTime.Now.ToString("dd.MM.yyyy HH:mm")
+        </p>
+
+        <div class="table-responsive">
+            <table class="table table-sm align-middle">
+                <thead>
+                    <tr>
+                        <th>ФИО</th>
+                        <th>Телефон</th>
+                        <th>Автомобиль</th>
+                        <th>Категория</th>
+                        <th class="text-end">Операций</th>
+                        <th class="text-end">Сумма покупок</th>
+                        <th>Последняя операция</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Rows)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@r.Client.FullName</td>
+                            <td>@r.Client.Phone</td>
+                            <td>@r.Client.CarNumber</td>
+                            <td>@r.Client.Category?.Name</td>
+                            <td class="text-end">@r.OperationsCount</td>
+                            <td class="text-end">@r.TotalSpent.ToString("N2")</td>
+                            <td>@(r.LastOperation?.ToString("dd.MM.yyyy HH:mm") ?? "—")</td>
+                        </tr>
+                    }
+                    @if (!Model.Rows.Any())
+                    {
+                        <tr><td colspan="7" class="text-center text-secondary py-3">Данных нет</td></tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="fw-bold">
+                        <td colspan="4" class="text-end">Всего:</td>
+                        <td class="text-end">@Model.Rows.Sum(r => r.OperationsCount)</td>
+                        <td class="text-end">@Model.Rows.Sum(r => r.TotalSpent).ToString("N2")</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
